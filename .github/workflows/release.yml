@@ -26,9 +26,9 @@ jobs:
     outputs:
       version: ${{ steps.version.outputs.version }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
 
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
         with:
           python-version: ${{ env.PYTHON_VERSION }}
 
@@ -36,15 +36,21 @@ jobs:
         id: version
         run: |
           version=$(sed -nE "s/^__version__ *= *['\"]([^'\"]+)['\"].*/\1/p" src/extension_changer/__init__.py)
-          test -n "$version"
+          # Only plain version strings are allowed to flow into later steps
+          if ! printf '%s' "$version" | grep -Eq '^[0-9]+(\.[0-9]+)*([a-z0-9.]+)?$'; then
+            echo "::error::Unexpected __version__ value"
+            exit 1
+          fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "Version: $version"
 
       - name: Check that the tag matches the package version
         if: github.ref_type == 'tag'
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
         run: |
-          if [ "$GITHUB_REF_NAME" != "v${{ steps.version.outputs.version }}" ]; then
-            echo "::error::Tag $GITHUB_REF_NAME does not match __version__ ${{ steps.version.outputs.version }} in src/extension_changer/__init__.py"
+          if [ "$GITHUB_REF_NAME" != "v$VERSION" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match __version__ $VERSION in src/extension_changer/__init__.py"
             exit 1
           fi
 
@@ -65,7 +71,7 @@ jobs:
           python -m build
           python -m twine check --strict dist/*
 
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
           name: python-dist
           path: dist/
@@ -88,9 +94,9 @@ jobs:
       VERSION: ${{ needs.python-package.outputs.version }}
       QT_QPA_PLATFORM: ${{ matrix.qpa }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
 
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
         with:
           python-version: ${{ env.PYTHON_VERSION }}
 
@@ -171,7 +177,7 @@ jobs:
         if: runner.os == 'Linux'
         run: bash packaging/linux.sh "$VERSION"
 
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
           name: installer-${{ matrix.name }}
           path: dist/
@@ -189,7 +195,7 @@ jobs:
     permissions:
       id-token: write  # PyPI trusted publishing
     steps:
-      - uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
         with:
           name: python-dist
           path: dist/
@@ -204,7 +210,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
         with:
           path: dist/
           merge-multiple: true
@@ -212,9 +218,10 @@ jobs:
       - name: Create release
         env:
           GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.python-package.outputs.version }}
         run: |
           ls -lh dist
           gh release create "$GITHUB_REF_NAME" dist/* \
             --repo "$GITHUB_REPOSITORY" \
-            --title "Extension Changer ${{ needs.python-package.outputs.version }}" \
+            --title "Extension Changer $VERSION" \
             --generate-notes
