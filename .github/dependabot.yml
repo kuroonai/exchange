@@ -1,0 +1,8 @@
+version: 2
+updates:
+  # Proposes reviewed updates for the actions used by the workflows,
+  # including the commit-pinned PyPI publish action.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly

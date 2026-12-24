@@ -1,248 +1,103 @@
-# Building Extension Changer
+# Building and releasing Extension Changer
 
-This document contains instructions for building standalone executables of Extension Changer for Windows, macOS, and Linux (AppImage).
+## Releasing
 
-## Prerequisites
+Releases are made by [.github/workflows/release.yml](.github/workflows/release.yml).
 
-- Python 3.7 or higher
-- Git (for cloning the repository)
-- Internet connection (for downloading dependencies)
+1. Set the new version in `src/extension_changer/__init__.py` (`__version__`).
+   This is the only place the version is stored.
+2. Commit and push to `master`.
+3. Tag the commit with the same version and push the tag:
 
-## Dependencies
-
-Install the required dependencies:
-
-```bash
-pip install -r requirements.txt
-```
-
-Additionally, you'll need platform-specific packaging tools:
-
-- Windows: PyInstaller
-- macOS: PyInstaller, create-dmg (optional, for DMG creation)
-- Linux: PyInstaller, appimagetool
-
-## Project Setup
-
-1. Clone the repository:
-```bash
-git clone https://github.com/yourusername/extension-changer.git
-cd extension-changer
-```
-
-2. Create a `requirements.txt` file with the following content:
-```
-PySide6>=6.0.0
-```
-
-3. Make sure you have a proper application icon:
-   - Windows: `icon.ico` (ICO format)
-   - macOS: `icon.icns` (ICNS format)
-   - Linux: `icon.png` (PNG format, at least 256x256 pixels)
-
-## Building for Windows
-
-1. Install PyInstaller:
-```bash
-pip install pyinstaller
-```
-
-2. Create the executable:
-```bash
-pyinstaller --name="Extension Changer" --windowed --icon=icon.ico --add-data="icon.ico;." extension_changer.py
-```
-
-3. The executable will be in the `dist/Extension Changer` directory.
-
-4. (Optional) Create an installer using NSIS:
-   - Install NSIS (Nullsoft Scriptable Install System) from https://nsis.sourceforge.io/
-   - Use the provided `installer.nsi` script or create one:
    ```bash
-   makensis installer.nsi
+   git tag v1.0.2
+   git push origin v1.0.2
    ```
 
-## Building for macOS
+The workflow then:
 
-1. Install PyInstaller:
+1. runs the tests and builds the sdist and wheel,
+2. compiles the app with [Nuitka](https://nuitka.net/) on Windows, macOS
+   (Apple silicon and Intel) and Linux, runs a smoke test against each compiled
+   app, and packages the installers,
+3. publishes the sdist and wheel to PyPI through
+   [trusted publishing](https://docs.pypi.org/trusted-publishers/) (the `pypi`
+   GitHub environment; no API token is stored),
+4. creates a GitHub release with all the files attached.
+
+Nothing is published unless every build succeeded. The workflow fails early if
+the tag does not match `__version__`. PyPI does not allow a version to be
+uploaded twice, so a failed release after step 3 needs a new version number.
+
+To try the whole build without publishing, run the workflow manually
+(*Actions → Release → Run workflow*). The installers are attached to the run as
+artifacts.
+
+### What a release contains
+
+| File | Built on |
+| --- | --- |
+| `extension_changer-<v>.tar.gz`, `extension_changer-<v>-py3-none-any.whl` | `ubuntu-latest` |
+| `ExtensionChanger-<v>-windows-x64-setup.exe`, `...-portable.zip` | `windows-latest` |
+| `ExtensionChanger-<v>-macos-arm64.dmg` | `macos-15` |
+| `ExtensionChanger-<v>-macos-x64.dmg` | `macos-15-intel` |
+| `ExtensionChanger-<v>-linux-x86_64.AppImage`, `...tar.gz`, `extension-changer_<v>_amd64.deb` | `ubuntu-22.04` |
+
+The Windows and macOS builds are not code-signed or notarized.
+
+## Building locally
+
+You can only build for the system you are on. From the repository root, in a
+virtual environment with Python 3.12:
+
 ```bash
-pip install pyinstaller
+pip install -r packaging/requirements-build.txt
+pip install .
+python packaging/build.py
 ```
 
-2. Create the macOS app bundle:
+Nuitka needs a C compiler. On Windows it offers to download one; on macOS
+install the Xcode command line tools; on Linux install `gcc` and `patchelf`.
+
+The result is in `build/nuitka/`:
+
+- Windows and Linux: `app/`, a folder holding `extension-changer` (`.exe`)
+- macOS: `Extension Changer.app`
+
+Then package it:
+
+**Windows** (needs [Inno Setup 6](https://jrsoftware.org/isinfo.php)):
+
+```powershell
+& "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" /DAppVersion=1.0.2 packaging\installer.iss
+```
+
+**macOS:**
+
 ```bash
-pyinstaller --name="Extension Changer" --windowed --icon=icon.icns --add-data="icon.icns:." extension_changer.py
+mkdir -p build/dmg dist
+ditto "build/nuitka/Extension Changer.app" "build/dmg/Extension Changer.app"
+ln -s /Applications build/dmg/Applications
+hdiutil create -volname "Extension Changer" -srcfolder build/dmg -ov -format UDZO dist/ExtensionChanger.dmg
 ```
 
-3. The app will be in the `dist` directory as `Extension Changer.app`.
+**Linux** (creates the `.tar.gz`, `.deb` and AppImage in `dist/`):
 
-4. (Optional) Create a DMG installer:
 ```bash
-# Install create-dmg
-brew install create-dmg
-
-# Create DMG
-create-dmg \
-  --volname "Extension Changer" \
-  --volicon "icon.icns" \
-  --window-pos 200 120 \
-  --window-size 800 400 \
-  --icon-size 100 \
-  --icon "Extension Changer.app" 200 190 \
-  --hide-extension "Extension Changer.app" \
-  --app-drop-link 600 185 \
-  "Extension Changer.dmg" \
-  "dist/Extension Changer.app"
+bash packaging/linux.sh 1.0.2
 ```
 
-## Building for Linux (AppImage)
+## Python package
 
-1. Install PyInstaller:
 ```bash
-pip install pyinstaller
+pip install build twine
+python -m build
+twine check dist/*
 ```
 
-2. Create a spec file named `extension_changer.spec`:
-```python
-# -*- mode: python ; coding: utf-8 -*-
-block_cipher = None
+## Website
 
-a = Analysis(['extension_changer.py'],
-             pathex=[],
-             binaries=[],
-             datas=[('icon.png', '.')],
-             hiddenimports=[],
-             hookspath=[],
-             hooksconfig={},
-             runtime_hooks=[],
-             excludes=[],
-             win_no_prefer_redirects=False,
-             win_private_assemblies=False,
-             cipher=block_cipher,
-             noarchive=False)
-pyz = PYZ(a.pure, a.zipped_data,
-          cipher=block_cipher)
-exe = EXE(pyz,
-          a.scripts,
-          [],
-          exclude_binaries=True,
-          name='extension_changer',
-          debug=False,
-          bootloader_ignore_signals=False,
-          strip=False,
-          upx=True,
-          console=False,
-          disable_windowed_traceback=False,
-          target_arch=None,
-          codesign_identity=None,
-          entitlements_file=None,
-          icon='icon.png')
-coll = COLLECT(exe,
-               a.binaries,
-               a.zipfiles,
-               a.datas,
-               strip=False,
-               upx=True,
-               upx_exclude=[],
-               name='extension_changer')
-```
-
-3. Build with PyInstaller:
-```bash
-pyinstaller extension_changer.spec
-```
-
-4. Create AppDir structure:
-```bash
-mkdir -p AppDir/usr/bin
-mkdir -p AppDir/usr/share/applications
-mkdir -p AppDir/usr/share/icons/hicolor/256x256/apps
-
-# Copy application
-cp -r dist/extension_changer/* AppDir/usr/bin/
-
-# Create desktop file
-cat > AppDir/usr/share/applications/extension-changer.desktop << EOF
-[Desktop Entry]
-Name=Extension Changer
-Exec=extension_changer
-Icon=extension-changer
-Type=Application
-Categories=Utility;
-EOF
-
-# Copy icon
-cp icon.png AppDir/usr/share/icons/hicolor/256x256/apps/extension-changer.png
-cp icon.png AppDir/extension-changer.png
-
-# Create AppRun file
-cat > AppDir/AppRun << EOF
-#!/bin/bash
-SELF=\$(readlink -f "\$0")
-HERE=\${SELF%/*}
-export PATH="\${HERE}/usr/bin/:\${PATH}"
-"\${HERE}/usr/bin/extension_changer" "\$@"
-EOF
-chmod +x AppDir/AppRun
-```
-
-5. Download and use appimagetool:
-```bash
-# Download appimagetool
-wget "https://github.com/AppImage/AppImageKit/releases/download/continuous/appimagetool-x86_64.AppImage"
-chmod +x appimagetool-x86_64.AppImage
-
-# Create AppImage
-./appimagetool-x86_64.AppImage AppDir/ Extension_Changer-x86_64.AppImage
-```
-
-6. The AppImage will be created as `Extension_Changer-x86_64.AppImage`.
-
-## Cross-Platform Release Preparation
-
-For a complete release, organize your files as follows:
-
-```
-releases/
-├── windows/
-│   ├── Extension Changer.exe (standalone executable)
-│   └── Extension_Changer_Setup.exe (optional installer)
-├── macos/
-│   ├── Extension Changer.app (app bundle)
-│   └── Extension Changer.dmg (optional disk image)
-└── linux/
-    └── Extension_Changer-x86_64.AppImage
-```
-
-## Additional Packaging Options
-
-- **Windows**: Consider using [Inno Setup](https://jrsoftware.org/isinfo.php) as an alternative to NSIS for creating installers.
-- **macOS**: Sign your application using `codesign` for distribution.
-- **Linux**: Consider creating Debian `.deb` packages or RPM packages for specific distributions.
-
-## Troubleshooting
-
-### Missing Libraries
-If you encounter missing library errors when running the built application:
-
-1. Use `--hidden-import` to include missing modules:
-```bash
-pyinstaller --hidden-import=<module_name> ...
-```
-
-2. For Qt-specific issues, ensure PySide6 plugins are included:
-```bash
-pyinstaller --add-data="<path_to_site-packages>/PySide6/plugins:PySide6/plugins" ...
-```
-
-### macOS Code Signing
-For distributing on macOS, sign your application:
-```bash
-codesign --force --deep --sign "Developer ID Application: Your Name (TEAM_ID)" "dist/Extension Changer.app"
-```
-
-### Linux Dependencies
-If your AppImage doesn't run on some Linux distributions, include common libraries in your AppDir:
-```bash
-mkdir -p AppDir/usr/lib
-cp /path/to/needed/library.so AppDir/usr/lib/
-```
+The site at https://kuroonai.github.io/exchange/ is the `docs/` folder, served
+by GitHub Pages from the `master` branch. Edit `docs/index.html` and
+`docs/style.css` and push. Its download links are filled in from the latest
+GitHub release when the page loads.

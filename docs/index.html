@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Extension Changer: rename every extension in a folder</title>
+<meta name="description" content="A small desktop app for Windows, macOS and Linux that changes the extension of every matching file in a folder. Preview first, never overwrites.">
+<meta property="og:title" content="Extension Changer">
+<meta property="og:description" content="Change the extension of every matching file in a folder. Preview first, never overwrites.">
+<meta property="og:image" content="https://kuroonai.github.io/exchange/screenshots/main.png">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&family=Martian+Mono:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="top">
+  <a class="brand" href="#top"><img src="icon.png" alt="" width="28" height="28">Extension Changer</a>
+  <nav aria-label="Page">
+    <a href="#how">How it works</a>
+    <a href="#download">Download</a>
+    <a href="https://github.com/kuroonai/exchange">Source</a>
+  </nav>
+</header>
+
+<main id="top">
+
+<section class="hero">
+  <div class="hero-copy">
+    <h1>Every <span class="mono">.txt</span> in the folder becomes <span class="mono">.md</span>.</h1>
+    <p class="lede">Extension Changer is a small desktop app that renames one extension to another across a whole folder. You see the new names before anything changes, and it never overwrites a file that is already there.</p>
+    <div class="actions">
+      <a class="button primary" id="primary-download" href="https://github.com/kuroonai/exchange/releases/latest">Download</a>
+      <a class="button" href="#download">All platforms</a>
+    </div>
+    <p class="fineprint" id="release-note">Free and open source, for Windows, macOS and Linux.</p>
+  </div>
+
+  <div class="filelist" role="img" aria-label="A folder listing where each file's extension changes from .txt to .md">
+    <div class="filelist-bar"><span>field-notes</span><span>12 files</span></div>
+    <ul>
+      <li><span class="stem">2026-03-04 tide pools</span><span class="ext"><s>.txt</s><b>.md</b></span></li>
+      <li><span class="stem">2026-03-11 salt marsh</span><span class="ext"><s>.txt</s><b>.md</b></span></li>
+      <li><span class="stem">2026-03-19 estuary walk</span><span class="ext"><s>.txt</s><b>.md</b></span></li>
+      <li><span class="stem">2026-04-02 dune survey</span><span class="ext"><s>.txt</s><b>.md</b></span></li>
+      <li><span class="stem">2026-04-09 kelp count</span><span class="ext"><s>.txt</s><b>.md</b></span></li>
+      <li><span class="stem">2026-04-17 heron rookery</span><span class="ext"><s>.txt</s><b>.md</b></span></li>
+      <li><span class="stem">2026-05-01 night transect</span><span class="ext"><s>.txt</s><b>.md</b></span></li>
+      <li class="untouched"><span class="stem">counts</span><span class="ext plain">.csv</span></li>
+      <li class="untouched"><span class="stem">map</span><span class="ext plain">.png</span></li>
+    </ul>
+    <button class="replay" type="button" id="replay">Play again</button>
+  </div>
+</section>
+
+<section class="steps" id="how">
+  <h2>Three steps, and the second one is optional</h2>
+
+  <article class="step">
+    <div class="step-text">
+      <h3><span class="num">1</span>Pick a folder and two extensions</h3>
+      <p>Browse to a folder, or select individual files. The app lists the extensions it found, so you choose the one to change from a dropdown and type the one you want.</p>
+      <p>Tick <em>Keep original files</em> to make copies with the new extension and leave the originals alone.</p>
+    </div>
+    <figure class="window">
+      <figcaption>Extension Changer</figcaption>
+      <img src="screenshots/main.png" width="640" height="520" alt="The main window: a folder is selected, From is set to .txt and To is set to .md. The status reads 12 files match the selected extension.">
+    </figure>
+  </article>
+
+  <article class="step flip">
+    <div class="step-text">
+      <h3><span class="num">2</span>Preview the new names</h3>
+      <p>Preview shows each current name next to the name it will get. Nothing on disk changes until you press Convert and confirm.</p>
+    </div>
+    <figure class="window">
+      <figcaption>Preview Changes</figcaption>
+      <img src="screenshots/preview.png" width="600" height="440" loading="lazy" alt="The preview dialog: a two-column table of original file names ending in .txt and new file names ending in .md.">
+    </figure>
+  </article>
+
+  <article class="step">
+    <div class="step-text">
+      <h3><span class="num">3</span>Convert</h3>
+      <p>Files are renamed in the background with a progress bar, and you can cancel partway. Large batches are split across the CPU cores you allow.</p>
+      <p>If any file could not be converted, the app lists each one with the reason.</p>
+    </div>
+    <figure class="window">
+      <figcaption>Extension Changer</figcaption>
+      <img src="screenshots/done.png" width="640" height="520" loading="lazy" alt="The main window after converting: the progress bar is at 100% and the status reads Completed, 12 of 12 files processed successfully.">
+    </figure>
+  </article>
+</section>
+
+<section class="facts">
+  <h2>What it does to your files</h2>
+  <dl>
+    <div>
+      <dt>It changes names, not contents</dt>
+      <dd>Renaming <span class="mono">photo.jpeg</span> to <span class="mono">photo.jpg</span> does not re-encode anything. To turn a PNG into a JPEG you need an image converter.</dd>
+    </div>
+    <div>
+      <dt>It never overwrites</dt>
+      <dd>If <span class="mono">notes.md</span> already exists, <span class="mono">notes.txt</span> is skipped and reported. Both files stay as they were.</dd>
+    </div>
+    <div>
+      <dt>It matches the real extension</dt>
+      <dd>Only the last suffix counts, so choosing <span class="mono">.gz</span> turns <span class="mono">backup.tar.gz</span> into <span class="mono">backup.tar.zip</span>, and a file that merely ends in the same letters is left alone.</dd>
+    </div>
+    <div>
+      <dt>It stays in one folder</dt>
+      <dd>Subfolders are not touched. Nothing is uploaded; the app works entirely on your computer.</dd>
+    </div>
+  </dl>
+</section>
+
+<section class="download" id="download">
+  <h2>Download</h2>
+  <p class="section-lede">The installers include everything the app needs. You do not need Python.</p>
+
+  <div class="platforms">
+    <div class="platform" data-os="windows">
+      <h3>Windows</h3>
+      <p>Windows 10 or 11, 64-bit.</p>
+      <ul>
+        <li><a data-asset="windows-setup" href="https://github.com/kuroonai/exchange/releases/latest">Installer (.exe)</a></li>
+        <li><a data-asset="windows-zip" href="https://github.com/kuroonai/exchange/releases/latest">Portable (.zip)</a></li>
+      </ul>
+      <p class="note">The installer is not code-signed. If SmartScreen appears, choose <em>More info</em>, then <em>Run anyway</em>.</p>
+    </div>
+
+    <div class="platform" data-os="macos">
+      <h3>macOS</h3>
+      <p>Open the disk image and drag the app to Applications.</p>
+      <ul>
+        <li><a data-asset="macos-arm64" href="https://github.com/kuroonai/exchange/releases/latest">Apple silicon (.dmg)</a></li>
+        <li><a data-asset="macos-x64" href="https://github.com/kuroonai/exchange/releases/latest">Intel (.dmg)</a></li>
+      </ul>
+      <p class="note">The app is not notarized. If macOS refuses to open it, run this once in Terminal:</p>
+      <pre><code>xattr -dr com.apple.quarantine "/Applications/Extension Changer.app"</code></pre>
+    </div>
+
+    <div class="platform" data-os="linux">
+      <h3>Linux</h3>
+      <p>64-bit x86, built on Ubuntu 22.04.</p>
+      <ul>
+        <li><a data-asset="linux-appimage" href="https://github.com/kuroonai/exchange/releases/latest">AppImage</a></li>
+        <li><a data-asset="linux-deb" href="https://github.com/kuroonai/exchange/releases/latest">Debian and Ubuntu (.deb)</a></li>
+        <li><a data-asset="linux-tar" href="https://github.com/kuroonai/exchange/releases/latest">Archive (.tar.gz)</a></li>
+      </ul>
+      <p class="note">Make the AppImage executable before running it:</p>
+      <pre><code>chmod +x ExtensionChanger-*.AppImage</code></pre>
+    </div>
+  </div>
+
+  <div class="pip">
+    <h3>Or install with pip</h3>
+    <p>With Python 3.9 or newer on any of the three systems:</p>
+    <pre><code>pip install extension_changer
+extension_changer</code></pre>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <p>Made by Naveen Vasudevan. MIT licensed.</p>
+  <p><a href="https://github.com/kuroonai/exchange">GitHub</a> <a href="https://pypi.org/project/extension_changer/">PyPI</a> <a href="https://github.com/kuroonai/exchange/issues">Report a problem</a></p>
+</footer>
+
+<script>
+(function () {
+  var RELEASES = "https://github.com/kuroonai/exchange/releases/latest";
+  var patterns = {
+    "windows-setup": /windows.*setup\.exe$/i,
+    "windows-zip": /windows.*\.zip$/i,
+    "macos-arm64": /macos-arm64\.dmg$/i,
+    "macos-x64": /macos-x64\.dmg$/i,
+    "linux-appimage": /\.AppImage$/i,
+    "linux-deb": /\.deb$/i,
+    "linux-tar": /linux.*\.tar\.gz$/i
+  };
+
+  var ua = navigator.userAgent;
+  var os = /Windows/.test(ua) ? "windows" : /Mac/.test(ua) ? "macos" : /Linux|X11/.test(ua) && !/Android/.test(ua) ? "linux" : null;
+  var primaryAsset = { windows: "windows-setup", macos: "macos-arm64", linux: "linux-appimage" }[os];
+  var primaryLabel = { windows: "Download for Windows", macos: "Download for macOS", linux: "Download for Linux" }[os];
+  var primary = document.getElementById("primary-download");
+  if (os) {
+    primary.textContent = primaryLabel;
+    // On a Mac the chip type cannot be detected reliably, so send people to the choice.
+    if (os === "macos") primary.href = "#download";
+    var card = document.querySelector('.platform[data-os="' + os + '"]');
+    if (card) card.classList.add("yours");
+  }
+
+  fetch("https://api.github.com/repos/kuroonai/exchange/releases/latest")
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (release) {
+      if (!release || !release.assets) return;
+      var found = {};
+      release.assets.forEach(function (a) {
+        Object.keys(patterns).forEach(function (key) {
+          if (patterns[key].test(a.name)) found[key] = a.browser_download_url;
+        });
+      });
+      document.querySelectorAll("[data-asset]").forEach(function (link) {
+        var url = found[link.getAttribute("data-asset")];
+        if (url) link.href = url;
+      });
+      if (os && os !== "macos" && found[primaryAsset]) primary.href = found[primaryAsset];
+      var note = document.getElementById("release-note");
+      note.textContent = "Version " + String(release.tag_name).replace(/^v/, "") + ". Free and open source, for Windows, macOS and Linux.";
+    })
+    .catch(function () { /* links keep pointing at the releases page */ });
+
+  var list = document.querySelector(".filelist");
+  document.getElementById("replay").addEventListener("click", function () {
+    list.classList.remove("run");
+    void list.offsetWidth;
+    list.classList.add("run");
+  });
+  list.classList.add("run");
+})();
+</script>
+</body>
+</html>

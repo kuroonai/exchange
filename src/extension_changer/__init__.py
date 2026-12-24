@@ -4,6 +4,6 @@ Extension Changer (extension_changer) - A cross-platform utility for batch chang
 Created by Naveen Vasudevan
 """
 
-__version__ = '1.0.1'
+__version__ = '1.0.2'
 __author__ = 'Naveen Vasudevan'
 __email__ = 'naveenovan@gmail.com'

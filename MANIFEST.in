@@ -1,3 +1,4 @@
 include LICENSE
 include README.md
-recursive-include src/extension_changer/resources *
+recursive-include src/extension_changer/resources *.ico *.icns *.png
+recursive-include tests *.py

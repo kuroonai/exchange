@@ -1,41 +1,52 @@
 [build-system]
-requires = ["setuptools>=42", "wheel"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "extension_changer"
-version = "1.0.1"
+dynamic = ["version"]
 description = "A cross-platform utility for batch changing file extensions"
 readme = "README.md"
 authors = [
     {name = "Naveen Vasudevan", email = "naveenovan@gmail.com"}
 ]
 license = "MIT"
+license-files = ["LICENSE"]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: End Users/Desktop",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.7",
-    "Programming Language :: Python :: 3.8",
     "Programming Language :: Python :: 3.9",
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: MacOS",
+    "Operating System :: POSIX :: Linux",
     "Topic :: Utilities",
     "Topic :: Desktop Environment :: File Managers",
 ]
 keywords = ["file", "extension", "batch", "converter", "utility"]
-requires-python = ">=3.7"
+requires-python = ">=3.9"
 dependencies = [
     "PySide6>=6.0.0",
 ]
 
 [project.urls]
-Homepage = "https://github.com/kuroonai/exchange"
+Homepage = "https://kuroonai.github.io/exchange/"
+Repository = "https://github.com/kuroonai/exchange"
 Issues = "https://github.com/kuroonai/exchange/issues"
 Documentation = "https://github.com/kuroonai/exchange#readme"
 
+[project.optional-dependencies]
+dev = ["pytest", "build", "twine"]
+
 [project.scripts]
 extension_changer = "extension_changer.__main__:main"
+
+[project.gui-scripts]
+extension_changer_gui = "extension_changer.__main__:main"
 
 [tool.setuptools]
 package-dir = {"" = "src"}
@@ -43,3 +54,12 @@ include-package-data = true
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.dynamic]
+version = {attr = "extension_changer.__version__"}
+
+[tool.setuptools.package-data]
+"extension_changer.resources" = ["*.ico", "*.icns", "*.png"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
